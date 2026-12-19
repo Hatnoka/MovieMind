@@ -1,5 +1,15 @@
 import { plainToInstance, Type } from 'class-transformer';
-import { IsIn, IsInt, IsOptional, IsString, Max, Min, validateSync } from 'class-validator';
+import {
+  IsIn,
+  IsInt,
+  IsNotEmpty,
+  IsOptional,
+  IsString,
+  Matches,
+  Max,
+  Min,
+  validateSync,
+} from 'class-validator';
 
 export class EnvironmentVariables {
   @IsOptional()
@@ -17,9 +27,20 @@ export class EnvironmentVariables {
   @IsString()
   CORS_ORIGIN = 'http://localhost:5173';
 
+  @IsString()
+  @IsNotEmpty()
+  @Matches(/^postgres(ql)?:\/\/.+/, {
+    message: 'DATABASE_URL must be a valid PostgreSQL connection string',
+  })
+  DATABASE_URL!: string;
+
   @IsOptional()
   @IsString()
   ML_SERVICE_URL = 'http://localhost:8000';
+
+  @IsOptional()
+  @IsString()
+  INTERNAL_API_KEY?: string;
 }
 
 export function validateEnv(config: Record<string, unknown>): EnvironmentVariables {

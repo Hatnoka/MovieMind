@@ -35,7 +35,9 @@ services:
       - ./services/ml-engine/app:/app/app
       - ./services/ml-engine/tests:/app/tests
       - ./storage:/storage
-    # In Phase 02 (M1), add depends_on: postgres (condition: service_healthy) once DB queries are wired.
+    depends_on:
+      postgres:
+        condition: service_healthy
 
 volumes:
   moviemind_pgdata:
