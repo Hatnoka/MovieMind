@@ -8,9 +8,9 @@ export class HealthController {
   constructor(private readonly healthService: HealthService) {}
 
   @Get()
-  @ApiOperation({ summary: 'Liveness probe for MovieMind NestJS API (M0 Shell)' })
-  @ApiOkResponse({ description: 'Service is running and responding.' })
-  getHealth(): HealthStatusPayload {
+  @ApiOperation({ summary: 'Health & database connectivity probe for MovieMind NestJS API' })
+  @ApiOkResponse({ description: 'Service status and PostgreSQL connectivity state.' })
+  async getHealth(): Promise<HealthStatusPayload> {
     return this.healthService.getHealth();
   }
 }

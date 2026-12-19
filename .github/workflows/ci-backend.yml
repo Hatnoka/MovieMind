@@ -21,6 +21,23 @@ on:
 jobs:
   backend-ci:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: moviemind
+          POSTGRES_PASSWORD: moviemind_ci_password
+          POSTGRES_DB: moviemind
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U moviemind -d moviemind"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+    env:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://moviemind:moviemind_ci_password@localhost:5432/moviemind?schema=public
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -34,8 +51,26 @@ jobs:
           node-version: '22'
           cache: 'pnpm'
 
+      - name: Enable PostgreSQL 16 extensions
+        run: |
+          PGPASSWORD=moviemind_ci_password psql -h localhost -p 5432 -U moviemind -d moviemind \
+            -c "CREATE EXTENSION IF NOT EXISTS pg_trgm; CREATE EXTENSION IF NOT EXISTS pgcrypto;"
+
       - name: Install workspace dependencies
         run: pnpm install --frozen-lockfile
+
+      - name: Validate and generate Prisma Client
+        run: |
+          pnpm --filter @moviemind/api run prisma:validate
+          pnpm --filter @moviemind/api run prisma:generate
+
+      - name: Apply Prisma migrations on clean PostgreSQL 16
+        run: pnpm --filter @moviemind/api run prisma:migrate:deploy
+
+      - name: Verify idempotent database seed (2 consecutive runs)
+        run: |
+          pnpm --filter @moviemind/api run prisma:seed
+          pnpm --filter @moviemind/api run prisma:seed
 
       - name: Lint Backend
         run: pnpm --filter @moviemind/api lint
@@ -43,8 +78,11 @@ jobs:
       - name: Typecheck Backend
         run: pnpm --filter @moviemind/api typecheck
 
-      - name: Run Jest Tests
+      - name: Run Jest unit and real PostgreSQL constraint tests
         run: pnpm --filter @moviemind/api test
+
+      - name: Run NestJS E2E health and Swagger tests
+        run: pnpm --filter @moviemind/api run test:e2e
 
       - name: Build Backend
         run: pnpm --filter @moviemind/api build
