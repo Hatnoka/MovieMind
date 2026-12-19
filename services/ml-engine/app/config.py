@@ -12,6 +12,7 @@ class Settings(BaseSettings):
 
     app_env: str = "development"
     ml_engine_port: int = 8000
+    database_url: str | None = None
     internal_api_key: str = "local_dev_internal_key"
     storage_root: str = "../../storage"
 
