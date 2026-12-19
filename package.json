@@ -1,0 +1,28 @@
+{
+  "name": "moviemind-monorepo",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MovieMind — Scientific Research Movie Recommendation System (Phase 01 / M0 Workspace)",
+  "packageManager": "pnpm@12.6.0",
+  "engines": {
+    "node": ">=22.0.0",
+    "pnpm": ">=9.0.0"
+  },
+  "scripts": {
+    "dev:api": "pnpm --filter @moviemind/api dev",
+    "dev:web": "pnpm --filter @moviemind/web dev",
+    "lint": "pnpm --filter @moviemind/api lint && pnpm --filter @moviemind/web lint",
+    "lint:api": "pnpm --filter @moviemind/api lint",
+    "lint:web": "pnpm --filter @moviemind/web lint",
+    "test": "pnpm --filter @moviemind/api test && pnpm --filter @moviemind/web test",
+    "test:api": "pnpm --filter @moviemind/api test",
+    "test:web": "pnpm --filter @moviemind/web test",
+    "build": "pnpm --filter @moviemind/api build && pnpm --filter @moviemind/web build",
+    "build:api": "pnpm --filter @moviemind/api build",
+    "build:web": "pnpm --filter @moviemind/web build",
+    "format:check": "prettier --check \"apps/**/*.{ts,vue,json,css}\""
+  },
+  "devDependencies": {
+    "prettier": "^3.5.3"
+  }
+}

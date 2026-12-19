@@ -1,0 +1,41 @@
+# Secrets & Local Environment
+.env
+.env.local
+.env.*.local
+
+# Node / pnpm
+node_modules/
+dist/
+coverage/
+.turbo/
+*.tsbuildinfo
+
+# Python / ML Engine
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local Storage Volumes (keep .gitkeep only)
+storage/imports/movielens/*
+!storage/imports/movielens/.gitkeep
+storage/datasets/*
+!storage/datasets/.gitkeep
+storage/models/*
+!storage/models/.gitkeep
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+
+# Large local archives (original academic reference files kept untracked in root pending UNRES-04)
+docs.rar
+*.docx
