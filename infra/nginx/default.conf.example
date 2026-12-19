@@ -1,0 +1,25 @@
+# MovieMind Nginx Reverse Proxy Template (Blueprint v2.0.1)
+# Activated in Phase 07 (M6 — Production Deployment).
+# Publicly proxies SPA (/) and NestJS API (/api/v1), while explicitly blocking /internal/v1.
+
+server {
+    listen 80;
+    server_name _;
+
+    location /internal/ {
+        return 403;
+    }
+
+    location /api/ {
+        proxy_pass http://api:3000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    location / {
+        root /usr/share/nginx/html;
+        try_files $uri $uri/ /index.html;
+    }
+}

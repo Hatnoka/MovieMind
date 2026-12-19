@@ -1,0 +1,42 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: moviemind-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-moviemind}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your local .env file}
+      POSTGRES_DB: ${POSTGRES_DB:-moviemind}
+    ports:
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - moviemind_pgdata:/var/lib/postgresql/data
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-moviemind} -d ${POSTGRES_DB:-moviemind}" ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  ml-engine:
+    build:
+      context: ./services/ml-engine
+      dockerfile: Dockerfile
+    container_name: moviemind-ml-engine
+    environment:
+      APP_ENV: ${NODE_ENV:-development}
+      ML_ENGINE_PORT: ${ML_ENGINE_PORT:-8000}
+      DATABASE_URL: postgresql://${POSTGRES_USER:-moviemind}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in your local .env file}@postgres:5432/${POSTGRES_DB:-moviemind}
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:-local_dev_internal_key}
+      STORAGE_ROOT: /storage
+    ports:
+      - "${ML_ENGINE_PORT:-8000}:8000"
+    volumes:
+      - ./services/ml-engine/app:/app/app
+      - ./services/ml-engine/tests:/app/tests
+      - ./storage:/storage
+    # In Phase 02 (M1), add depends_on: postgres (condition: service_healthy) once DB queries are wired.
+
+volumes:
+  moviemind_pgdata:
+    driver: local
